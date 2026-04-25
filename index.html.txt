@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccidentSense - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0B1120 0%, #111827 100%);
+            color: #EFF6FF;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding: 1rem;
+            background: rgba(15, 25, 40, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            color: #EF4444;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(95deg, #1E2A4F, #0F1A2F);
+            padding: 0.4rem 1.2rem;
+            border-radius: 40px;
+            border: 1px solid #38BDF8;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', monospace;
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFFFFF, #7DD3FC, #38BDF8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: rgba(15, 25, 40, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            text-align: center;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #38BDF8;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .glass-card {
+            background: rgba(15, 25, 40, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+        }
+
+        .upload-area {
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px dashed rgba(56, 189, 248, 0.5);
+            border-radius: 1rem;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            margin: 1rem 0;
+        }
+
+        .upload-area:hover {
+            border-color: #38BDF8;
+        }
+
+        .preview-img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #0F2B3D, #0A1A2F);
+            border: 1px solid #38BDF8;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #1E3A5F;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-accent {
+            background: linear-gradient(95deg, #D97706, #B45309);
+            border: none;
+        }
+
+        .processing-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin: 1rem 0;
+        }
+
+        .step {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 0.75rem;
+            padding: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 3px solid #2DD4BF;
+        }
+
+        .incident-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+
+        .incident-item {
+            background: rgba(255,255,255,0.03);
+            margin-bottom: 0.5rem;
+            padding: 0.8rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .incident-item:hover {
+            background: rgba(255,255,255,0.08);
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <div class="badge"><i class="fas fa-microchip"></i> YOLO-LLaMA Core v2.0</div>
+                <h1>AccidentSense Dashboard</h1>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar" id="userAvatar">U</div>
+                <div>
+                    <div id="userName">Loading...</div>
+                    <div style="font-size: 0.8rem; color: #94A3B8;" id="userEmail"></div>
+                </div>
+                <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card">
+                <div class="stat-value" id="totalIncidents">0</div>
+                <div>Total Incidents</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="avgConfidence">0%</div>
+                <div>Avg Confidence</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="criticalCases">0</div>
+                <div>Critical Cases</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="thisWeek">0</div>
+                <div>This Week</div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="glass-card">
+                <h3><i class="fas fa-camera"></i> Upload Accident Image</h3>
+                <div class="upload-area" id="uploadTrigger">
+                    <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #38BDF8;"></i>
+                    <p>Click to upload accident image</p>
+                    <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                    <div id="previewContainer"></div>
+                </div>
+
+                <div class="processing-steps" id="processingSteps" style="display: none;">
+                    <div class="step">
+                        <i class="fas fa-eye"></i>
+                        <div><strong>YOLO Detection</strong><br><span id="yoloStatus">Waiting...</span></div>
+                    </div>
+                    <div class="step">
+                        <i class="fas fa-brain"></i>
+                        <div><strong>LLaVA Reasoning</strong><br><span id="llamaStatus">Waiting...</span></div>
+                    </div>
+                    <div class="step">
+                        <i class="fas fa-database"></i>
+                        <div><strong>Firestore Storage</strong><br><span id="dbStatus">Waiting...</span></div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" id="processBtn" disabled>Run YOLO-LLaVA Analysis</button>
+            </div>
+
+            <div class="glass-card">
+                <h3><i class="fas fa-chart-line"></i> Analysis Results</h3>
+                <div id="analysisPanel">
+                    <p style="text-align: center; color: #6B7280; padding: 2rem;">Upload an image to start analysis</p>
+                </div>
+                <button class="btn-primary btn-accent" id="reportBtn" disabled>Generate Accident Report</button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h3><i class="fas fa-history"></i> Recent Incidents</h3>
+            <div id="incidentList" class="incident-list">
+                <p style="text-align: center; color: #6B7280;">Loading incidents...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCMeOxpCY-7SHK0PBvtM0KIa6C1PsJx_-o",
+            authDomain: "yolo-llama-accidentsense.firebaseapp.com",
+            projectId: "yolo-llama-accidentsense",
+            storageBucket: "yolo-llama-accidentsense.firebasestorage.app",
+            messagingSenderId: "18431731377",
+            appId: "1:18431731377:web:1abf6b1b2a986292e42490",
+            measurementId: "G-ZP27D7DYCF"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentImageData = null;
+        let currentAnalysis = null;
+
+        // Check authentication
+        auth.onAuthStateChanged((user) => {
+            if (!user) {
+                window.location.href = 'login.html';
+            } else {
+                document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+                document.getElementById('userEmail').textContent = user.email;
+                document.getElementById('userAvatar').textContent = (user.displayName || user.email)[0].toUpperCase();
+                loadIncidents();
+                loadStats();
+            }
+        });
+
+        // Logout
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await auth.signOut();
+            window.location.href = 'login.html';
+        });
+
+        // Image upload
+        const uploadTrigger = document.getElementById('uploadTrigger');
+        const imageInput = document.getElementById('imageInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const processBtn = document.getElementById('processBtn');
+
+        uploadTrigger.addEventListener('click', () => imageInput.click());
+        
+        imageInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    currentImageData = ev.target.result;
+                    previewContainer.innerHTML = `<img src="${currentImageData}" class="preview-img" alt="Preview">`;
+                    processBtn.disabled = false;
+                    document.getElementById('analysisPanel').innerHTML = '<p style="text-align: center; color: #6B7280;">Image ready. Click "Run Analysis"</p>';
+                    document.getElementById('reportBtn').disabled = true;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Process image with YOLO-LLaVA simulation
+        processBtn.addEventListener('click', async () => {
+            if (!currentImageData) return;
+
+            processBtn.disabled = true;
+            document.getElementById('processingSteps').style.display = 'flex';
+            
+            // Step 1: YOLO Detection
+            document.getElementById('yoloStatus').innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Detecting objects...';
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            const objects = ['damaged sedan', 'collision debris', 'impact zone', 'scattered glass'];
+            document.getElementById('yoloStatus').innerHTML = `✓ Detected: ${objects.slice(0,3).join(', ')}`;
+            
+            // Step 2: LLaVA Reasoning
+            document.getElementById('llamaStatus').innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Analyzing fault...';
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            const analysis = {
+                faultParty: 'Truck Driver (lane departure violation)',
+                faultReason: 'LLaVA analysis indicates truck encroached into adjacent lane causing side collision with sedan. High impact zone detected on driver side.',
+                severity: 'High',
+                confidence: 0.89,
+                recommendations: 'Immediate medical response required. Preserve dashcam footage. Notify insurance and law enforcement.'
+            };
+            document.getElementById('llamaStatus').innerHTML = `✓ Fault: ${analysis.faultParty.substring(0, 40)}...`;
+            
+            // Step 3: Save to Firestore
+            document.getElementById('dbStatus').innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Saving to Firestore...';
+            
+            const user = auth.currentUser;
+            const incidentData = {
+                userId: user.uid,
+                userName: user.displayName || user.email,
+                timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                imagePreview: currentImageData.substring(0, 200),
+                detectedObjects: objects,
+                analysis: analysis,
+                modelVersion: 'yolo-lava-v1.0',
+                status: 'completed'
+            };
+            
+            await db.collection('incidents').add(incidentData);
+            document.getElementById('dbStatus').innerHTML = '✓ Saved to Firestore Cloud';
+            
+            currentAnalysis = analysis;
+            
+            // Update UI with results
+            document.getElementById('analysisPanel').innerHTML = `
+                <div style="background: #0B1322; border-radius: 1rem; padding: 1rem;">
+                    <div style="margin-bottom: 0.8rem;">
+                        <span style="color: #38BDF8;">Detected Objects:</span>
+                        <div>${objects.map(obj => `<span style="background: #1E293B; padding: 0.2rem 0.5rem; border-radius: 0.5rem; margin: 0.2rem; display: inline-block;">${obj}</span>`).join('')}</div>
+                    </div>
+                    <div style="margin-bottom: 0.8rem;">
+                        <span style="color: #38BDF8;">Fault Party:</span>
+                        <p><strong>${analysis.faultParty}</strong></p>
+                    </div>
+                    <div style="margin-bottom: 0.8rem;">
+                        <span style="color: #38BDF8;">Reasoning:</span>
+                        <p style="font-size: 0.9rem;">${analysis.faultReason}</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem; margin-bottom: 0.8rem;">
+                        <div><span style="color: #38BDF8;">Severity:</span> <span style="color: #EF4444;">${analysis.severity}</span></div>
+                        <div><span style="color: #38BDF8;">Confidence:</span> ${(analysis.confidence * 100).toFixed(0)}%</div>
+                    </div>
+                    <div>
+                        <span style="color: #38BDF8;">Recommendations:</span>
+                        <p style="font-size: 0.9rem;">${analysis.recommendations}</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('reportBtn').disabled = false;
+            
+            // Reset button after 2 seconds
+            setTimeout(() => {
+                processBtn.disabled = false;
+            }, 2000);
+            
+            // Refresh lists
+            loadIncidents();
+            loadStats();
+        });
+
+        // Generate report
+        document.getElementById('reportBtn').addEventListener('click', () => {
+            if (currentAnalysis && currentImageData) {
+                const reportHtml = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>Accident Report - ${new Date().toLocaleDateString()}</title>
+                        <style>
+                            body { font-family: Arial, sans-serif; padding: 2rem; max-width: 800px; margin: 0 auto; }
+                            h1 { color: #333; }
+                            .report-header { background: #f0f0f0; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+                            .image-container { text-align: center; margin: 1rem 0; }
+                            img { max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+                            .section { margin: 1rem 0; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; }
+                            .severity-high { color: #dc2626; font-weight: bold; }
+                            .footer { margin-top: 2rem; text-align: center; font-size: 0.8rem; color: #666; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="report-header">
+                            <h1>🚗 YOLO-LLaMA Accident Analysis Report</h1>
+                            <p>Generated: ${new Date().toLocaleString()}</p>
+                            <p>Report ID: ACC-${Date.now()}</p>
+                        </div>
+                        
+                        <div class="image-container">
+                            <img src="${currentImageData}" alt="Accident Scene">
+                        </div>
+                        
+                        <div class="section">
+                            <h3>🔍 Detected Objects</h3>
+                            <ul>
+                                ${currentAnalysis.objects?.map(obj => `<li>${obj}</li>`).join('') || '<li>No objects detected</li>'}
+                            </ul>
+                        </div>
+                        
+                        <div class="section">
+                            <h3>⚖️ Fault Analysis</h3>
+                            <p><strong>Fault Party:</strong> ${currentAnalysis.faultParty}</p>
+                            <p><strong>Reasoning:</strong> ${currentAnalysis.faultReason}</p>
+                            <p><strong>Severity:</strong> <span class="severity-high">${currentAnalysis.severity}</span></p>
+                            <p><strong>Confidence:</strong> ${(currentAnalysis.confidence * 100).toFixed(0)}%</p>
+                        </div>
+                        
+                        <div class="section">
+                            <h3>🛠️ Recommendations</h3>
+                            <p>${currentAnalysis.recommendations}</p>
+                        </div>
+                        
+                        <div class="footer">
+                            <p>Generated by YOLO-LLaMA AccidentSense System</p>
+                            <p>This is an AI-generated report. Please verify with official investigation.</p>
+                        </div>
+                    </body>
+                    </html>
+                `;
+                
+                const blob = new Blob([reportHtml], { type: 'text/html' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `accident_report_${Date.now()}.html`;
+                a.click();
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        // Load incidents from Firestore
+        async function loadIncidents() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            try {
+                const snapshot = await db.collection('incidents')
+                    .where('userId', '==', user.uid)
+                    .orderBy('timestamp', 'desc')
+                    .limit(20)
+                    .get();
+                
+                const incidents = [];
+                snapshot.forEach(doc => {
+                    incidents.push({ id: doc.id, ...doc.data() });
+                });
+                
+                const container = document.getElementById('incidentList');
+                if (incidents.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: #6B7280;">No incidents yet. Upload an image to start.</p>';
+                } else {
+                    container.innerHTML = incidents.map(inc => `
+                        <div class="incident-item" onclick="viewIncident('${inc.id}')">
+                            <div style="display: flex; justify-content: space-between;">
+                                <span><i class="fas fa-car-crash"></i> ${new Date(inc.timestamp?.toDate()).toLocaleString()}</span>
+                                <span style="color: #38BDF8;">${inc.analysis?.severity || 'N/A'}</span>
+                            </div>
+                            <div style="font-size: 0.85rem; margin-top: 0.25rem;">
+                                ${inc.analysis?.faultParty?.substring(0, 60) || 'Analysis pending'}
+                            </div>
+                            <div style="font-size: 0.75rem; color: #6B7280; margin-top: 0.25rem;">
+                                Confidence: ${((inc.analysis?.confidence || 0) * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (error) {
+                console.error('Error loading incidents:', error);
+                document.getElementById('incidentList').innerHTML = '<p style="text-align: center; color: #EF4444;">Error loading incidents. Please refresh.</p>';
+            }
+        }
+
+        // Load statistics
+        async function loadStats() {
+            const user = auth.currentUser;
+            if (!user) return;
+            
+            try {
+                const snapshot = await db.collection('incidents')
+                    .where('userId', '==', user.uid)
+                    .get();
+                
+                const incidents = [];
+                snapshot.forEach(doc => incidents.push(doc.data()));
+                
+                document.getElementById('totalIncidents').textContent = incidents.length;
+                
+                const avgConf = incidents.reduce((sum, inc) => sum + (inc.analysis?.confidence || 0), 0) / (incidents.length || 1);
+                document.getElementById('avgConfidence').textContent = `${(avgConf * 100).toFixed(0)}%`;
+                
+                const critical = incidents.filter(inc => inc.analysis?.severity === 'High' || inc.analysis?.severity === 'Critical').length;
+                document.getElementById('criticalCases').textContent = critical;
+                
+                const oneWeekAgo = new Date();
+                oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+                const thisWeek = incidents.filter(inc => inc.timestamp?.toDate() > oneWeekAgo).length;
+                document.getElementById('thisWeek').textContent = thisWeek;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // View incident details
+        window.viewIncident = (incidentId) => {
+            alert(`Viewing incident ${incidentId}\nFull details feature coming soon!`);
+        };
+    </script>
+</body>
+</html>

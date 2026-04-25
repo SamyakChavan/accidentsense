@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccidentSense - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Additional sidebar styles */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: #0F0F0F;
+            border-right: 1px solid #2A2A2A;
+            display: flex;
+            flex-direction: column;
+            padding: 0.8rem;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 100;
+        }
+
+        .new-scan-btn {
+            background: linear-gradient(95deg, #0F2B3D, #0A1A2F);
+            border: 1px solid #38BDF8;
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            transition: all 0.2s;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .new-scan-btn:hover {
+            background: #1E3A5F;
+            border-color: #7DD3FC;
+            transform: translateY(-2px);
+        }
+
+        .nav-item {
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            color: #A0A0A0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: #1A1A1A;
+            color: #ECECEC;
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid #2A2A2A;
+            padding-top: 0.8rem;
+            margin-top: auto;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 1rem 1.5rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            background: rgba(15, 25, 40, 0.65);
+            backdrop-filter: blur(12px);
+            border-radius: 1rem;
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 0.5rem;
+            color: #EF4444;
+            cursor: pointer;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .main-panel, .history-panel {
+            display: block;
+        }
+
+        .history-panel {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 80px;
+            }
+            .sidebar .nav-item span:not(.nav-item i),
+            .sidebar .new-scan-btn span {
+                display: none;
+            }
+            .main-content {
+                margin-left: 80px;
+            }
+            .new-scan-btn {
+                justify-content: center;
+            }
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <button class="new-scan-btn" id="newScanBtn">
+                <i class="fas fa-plus"></i>
+                <span>New Scan</span>
+            </button>
+            
+            <div class="nav-item active" id="scanNav">
+                <i class="fas fa-camera"></i>
+                <span>Scan</span>
+            </div>
+            
+            <div class="nav-item" id="historyNav">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </div>
+            
+            <div class="sidebar-footer">
+                <div class="nav-item" id="settingsNav">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+                <div class="nav-item" id="helpNav">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Help</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Header -->
+            <div class="header">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <div id="userName">Loading...</div>
+                        <div style="font-size: 0.7rem; color: #94A3B8;" id="userEmail"></div>
+                    </div>
+                    <button class="logout-btn" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </div>
+            </div>
+
+            <!-- Scan Panel -->
+            <div id="mainPanel" class="main-panel">
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalScans">0</div>
+                        <div>Total Scans</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgConfidence">0%</div>
+                        <div>Avg Confidence</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="criticalCases">0</div>
+                        <div>Critical Cases</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="thisWeek">0</div>
+                        <div>This Week</div>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <h3><i class="fas fa-cloud-upload-alt"></i> Upload Accident Scene</h3>
+                    <div id="uploadTrigger" class="upload-area" style="margin: 1rem 0;">
+                        <i class="fas fa-camera" style="font-size: 2rem; color: #38BDF8;"></i>
+                        <p>Click to upload image</p>
+                        <input type="file" id="imageInput" accept="image/*" style="display: none;">
+                        <div id="previewContainer"></div>
+                    </div>
+                    
+                    <button class="btn-primary" id="processBtn" disabled style="width: 100%;">
+                        <i class="fas fa-play"></i> Run YOLO-LLaMA Inference
+                    </button>
+
+                    <div id="processingSteps" class="processing-steps" style="display: none; margin-top: 1rem;">
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-eye"></i></div>
+                            <div>
+                                <strong>YOLO Detection</strong><br>
+                                <span id="yoloStatus">pending</span>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-brain"></i></div>
+                            <div>
+                                <strong>LLaMA Reasoning</strong><br>
+                                <span id="llamaStatus">pending</span>
+                            </div>
+                        </div>
+                        <div class="step">
+                            <div class="step-icon"><i class="fas fa-database"></i></div>
+                            <div>
+                                <strong>Database Storage</strong><br>
+                                <span id="dbStatus">pending</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3><i class="fas fa-chart-line"></i> Analysis Results</h3>
+                    <div id="analysisPanel">
+                        <div style="text-align: center; padding: 2rem; color: #94A3B8;">
+                            <i class="fas fa-road" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>Upload an image and run analysis</p>
+                        </div>
+                    </div>
+                    <button class="btn-primary btn-accent report-btn" id="generateReportBtn" disabled style="width: 100%; margin-top: 1rem;">
+                        <i class="fas fa-file-alt"></i> Generate Report
+                    </button>
+                </div>
+            </div>
+
+            <!-- History Panel -->
+            <div id="historyPanel" class="history-panel">
+                <div class="glass-card" style="padding: 1.5rem;">
+                    <h3><i class="fas fa-history"></i> Incident History</h3>
+                    <div id="incidentList" class="recent-list">
+                        <div style="text-align: center; color: #64748B;">
+                            <i class="fas fa-database"></i> No incidents recorded yet
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <!-- PDF Generation Libraries - ADDED THESE TWO LINES -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="firebase-config.js"></script>
+    <script src="database.js"></script>
+    <script src="model.js"></script>
+    <script src="reportGenerator.js"></script>
+    <script src="auth.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Sidebar Controller -->
+    <script>
+        // Wait for everything to load
+        window.addEventListener('load', function() {
+            console.log("Sidebar controller initializing...");
+            
+            // Get elements
+            const scanNav = document.getElementById('scanNav');
+            const historyNav = document.getElementById('historyNav');
+            const newScanBtn = document.getElementById('newScanBtn');
+            const mainPanel = document.getElementById('mainPanel');
+            const historyPanel = document.getElementById('historyPanel');
+            const logoutBtn = document.getElementById('logoutBtn');
+            
+            // Force initial state
+            if (mainPanel) mainPanel.style.display = 'block';
+            if (historyPanel) historyPanel.style.display = 'none';
+            
+            // Function to reset the scan panel (upload area)
+            function resetScanPanel() {
+                // Clear file input
+                const imageInput = document.getElementById('imageInput');
+                if (imageInput) imageInput.value = '';
+                
+                // Clear preview
+                const previewContainer = document.getElementById('previewContainer');
+                if (previewContainer) previewContainer.innerHTML = '';
+                
+                // Reset process button
+                const processBtn = document.getElementById('processBtn');
+                if (processBtn) processBtn.disabled = true;
+                
+                // Reset generate report button
+                const generateBtn = document.getElementById('generateReportBtn');
+                if (generateBtn) generateBtn.disabled = true;
+                
+                // Reset analysis panel
+                const analysisPanel = document.getElementById('analysisPanel');
+                if (analysisPanel) {
+                    analysisPanel.innerHTML = `
+                        <div style="text-align: center; padding: 2rem; color: #94A3B8;">
+                            <i class="fas fa-road" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                            <p>Upload an image and run analysis</p>
+                        </div>
+                    `;
+                }
+                
+                // Reset global variables
+                if (typeof window.currentImageData !== 'undefined') window.currentImageData = null;
+                if (typeof window.currentAnalysis !== 'undefined') window.currentAnalysis = null;
+                
+                // Hide processing steps
+                const processingSteps = document.getElementById('processingSteps');
+                if (processingSteps) processingSteps.style.display = 'none';
+            }
+            
+            // Show Scan Panel
+            function showScan() {
+                console.log("Show Scan");
+                if (mainPanel) mainPanel.style.display = 'block';
+                if (historyPanel) historyPanel.style.display = 'none';
+                if (scanNav) scanNav.classList.add('active');
+                if (historyNav) historyNav.classList.remove('active');
+            }
+            
+            // Show History Panel
+            function showHistory() {
+                console.log("Show History");
+                if (mainPanel) mainPanel.style.display = 'none';
+                if (historyPanel) historyPanel.style.display = 'block';
+                if (historyNav) historyNav.classList.add('active');
+                if (scanNav) scanNav.classList.remove('active');
+                // Refresh history
+                if (typeof renderIncidentHistory === 'function') {
+                    renderIncidentHistory();
+                }
+            }
+            
+            // New Scan - Reset everything and show scan panel
+            function newScan() {
+                console.log("New Scan clicked - Resetting everything");
+                resetScanPanel();
+                showScan();
+            }
+            
+            // Add click handlers
+            if (scanNav) scanNav.onclick = showScan;
+            if (historyNav) historyNav.onclick = showHistory;
+            if (newScanBtn) newScanBtn.onclick = newScan;
+            
+            // Logout
+            if (logoutBtn) {
+                logoutBtn.onclick = async function() {
+                    console.log("Logout clicked");
+                    if (typeof auth !== 'undefined') {
+                        try {
+                            await auth.signOut();
+                            window.location.href = 'login.html';
+                        } catch(e) {
+                            console.error("Logout error:", e);
+                        }
+                    }
+                };
+            }
+            
+            // Settings and Help
+            const settingsNav = document.getElementById('settingsNav');
+            const helpNav = document.getElementById('helpNav');
+            if (settingsNav) settingsNav.onclick = () => alert('⚙️ Settings\n\nSettings will be available in future updates.');
+            if (helpNav) helpNav.onclick = () => alert('📖 Help\n\n1. Upload an accident image\n2. Click "Run YOLO-LLaMA Inference"\n3. View AI analysis results\n4. Click "Generate Report" to save as PDF\n5. Check history for past scans');
+            
+            console.log("Sidebar controller ready");
+        });
+    </script>
+</body>
+</html>
